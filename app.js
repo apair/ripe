@@ -24,6 +24,7 @@ import {
   selectTask,
   setEstimate,
   skip,
+  skipBreak,
   start,
   switchPhase,
   taskSummary,
@@ -343,7 +344,7 @@ function openBreak() {
   const span = minutes === 1 ? "1 minute" : `${minutes} minutes`;
   const kind = state.phase === "long" ? "long" : "short";
   breakTitleEl.textContent = `Time for a ${kind} break`;
-  breakCopyEl.textContent = `Your focus block is done. Start the ${span} break when you are ready, or skip it to get back to focus.`;
+  breakCopyEl.textContent = `Your focus block is done. Start the ${span} break when you are ready, or skip it to start the next focus block right away.`;
   breakEl.hidden = false;
   appRoot.inert = true;
   breakStartBtn.focus();
@@ -830,7 +831,10 @@ breakStartBtn.addEventListener("click", () => {
 
 breakSkipBtn.addEventListener("click", () => {
   if (!breakWaiting(state)) return;
-  choosePhase("focus");
+  unlockAudio();
+  const next = skipBreak(state, Date.now());
+  commit(next);
+  announce(`${phaseLabel(next.phase)} started`);
 });
 
 document.addEventListener("keydown", (event) => {
