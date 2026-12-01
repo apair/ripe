@@ -220,6 +220,11 @@ export function breakWaiting(state) {
     && !Number.isFinite(state.autoStartAt);
 }
 
+export function skipBreak(state, now) {
+  if (!breakWaiting(state)) return state;
+  return start(switchPhase(state, "focus", now), now);
+}
+
 export function reset(state, now) {
   return {
     ...rollDay(state, now),

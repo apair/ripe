@@ -24,6 +24,7 @@ import {
   selectTask,
   setEstimate,
   skip,
+  skipBreak,
   start,
   switchPhase,
   taskSummary,
@@ -120,6 +121,24 @@ test("a finished focus block waits for the break to be started or skipped", () =
   const skipped = switchPhase(done.state, "focus", state.endsAt + 1000);
   assert.equal(breakWaiting(skipped), false);
   assert.equal(skipped.phase, "focus");
+});
+
+test("skipping a waiting break starts the next focus block right away", () => {
+  let now = 0;
+  let state = start(freshState(now), now);
+  const done = completeIfDue(state, state.endsAt);
+  const at = state.endsAt + 3000;
+
+  const next = skipBreak(done.state, at);
+  assert.equal(next.phase, "focus");
+  assert.equal(next.status, "running");
+  assert.equal(next.endsAt, at + 25 * MINUTE);
+  assert.equal(next.banner, null);
+  assert.equal(next.pomodorosToday, 1);
+  assert.equal(breakWaiting(next), false);
+
+  assert.equal(skipBreak(next, at), next);
+  assert.equal(skipBreak(freshState(now), now).status, "idle");
 });
 
 test("a break that auto-starts does not wait for a click", () => {
