@@ -6,11 +6,12 @@
  * status: "idle" | "running" | "paused"
  * phase:  "focus" | "short" | "long"
  *
- * pomodorosToday is the number of focus intervals finished today. It does
- * not reset when the long break starts. The long break arrives when that
- * count is a multiple of the long-break interval. A zero-length break is
- * skipped. The number under the timer is today's current pomodoro during
- * focus, and the pomodoro just finished during a break.
+ * pomodorosToday is the running count of completed focus intervals since
+ * the last Reset. It does not reset when a long break starts or when the
+ * calendar day rolls over. The long break arrives when that count is a
+ * multiple of the long-break interval. A zero-length break is skipped.
+ * The number under the timer is the current pomodoro during focus, and
+ * the pomodoro just finished during a break.
  */
 
 export const PHASES = ["focus", "short", "long"];
@@ -90,7 +91,6 @@ export function rollDay(state, now) {
     todayKey: key,
     focusDoneToday: 0,
     focusMsToday: 0,
-    pomodorosToday: 0,
   };
 }
 

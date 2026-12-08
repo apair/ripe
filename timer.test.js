@@ -383,19 +383,26 @@ test("the long break follows the interval even after the count passes four", () 
   assert.equal(roundLabel(state), "#8");
 });
 
-test("a new day clears today's totals and keeps the task list", () => {
-  const monday = new Date(2026, 10, 16, 23, 50, 0).getTime();
-  let state = addTask(freshState(monday), "Ship the notes", monday);
-  state = start(state, monday);
+test("a new day clears today's totals but keeps the interval number and task list", () => {
+  const friday = new Date(2026, 10, 13, 16, 0, 0).getTime();
+  let state = addTask(freshState(friday), "Ship the notes", friday);
+  state = start(state, friday);
   state = completeIfDue(state, state.endsAt).state;
   assert.equal(state.focusDoneToday, 1);
-  const tuesday = new Date(2026, 10, 17, 0, 10, 0).getTime();
-  state = start(switchPhase(state, "focus", tuesday), tuesday);
-  assert.equal(state.focusDoneToday, 0);
-  assert.equal(state.pomodorosToday, 0);
-  assert.equal(roundLabel(state), "#1");
-  assert.equal(state.tasks.length, 1);
-  assert.equal(state.tasks[0].pomodoros, 1);
+  assert.equal(state.pomodorosToday, 1);
+
+  const monday = new Date(2026, 10, 16, 9, 0, 0).getTime();
+  const reloaded = hydrate(JSON.stringify(state), monday).state;
+  assert.equal(reloaded.focusDoneToday, 0);
+  assert.equal(reloaded.focusMsToday, 0);
+  assert.equal(reloaded.pomodorosToday, 1);
+
+  const next = start(switchPhase(reloaded, "focus", monday), monday);
+  assert.equal(next.focusDoneToday, 0);
+  assert.equal(next.pomodorosToday, 1);
+  assert.equal(roundLabel(next), "#2");
+  assert.equal(next.tasks.length, 1);
+  assert.equal(next.tasks[0].pomodoros, 1);
 });
 
 test("tasks can be selected, finished, and cleared", () => {
